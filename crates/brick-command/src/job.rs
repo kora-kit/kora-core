@@ -62,7 +62,7 @@ impl Progress {
         self.total.is_some_and(|total| self.done >= total)
     }
 
-    fn step(&self) -> Step {
+    fn bucket(&self) -> Step {
         match self.total {
             Some(total) if total > 0 => {
                 let done = u128::from(self.done.min(total));
@@ -132,20 +132,30 @@ impl JobContext {
     }
 
     pub fn advance<C: Command>(&self, done: u64, total: Option<u64>) -> Result<(), CommandError> {
-        self.check::<C>()?;
+        if self.step(done, total) {
+            Ok(())
+        } else {
+            Err(CommandError::Cancelled(C::NAME))
+        }
+    }
+
+    pub fn step(&self, done: u64, total: Option<u64>) -> bool {
+        if self.is_cancelled() {
+            return false;
+        }
         let progress = Progress {
             job: self.id,
             done,
             total,
         };
-        let step = progress.step();
+        let step = progress.bucket();
         let mut last = lock(&self.last);
         if *last != Some(step) {
             *last = Some(step);
             drop(last);
             self.sink.report(progress);
         }
-        Ok(())
+        true
     }
 }
 

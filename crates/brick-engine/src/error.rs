@@ -13,6 +13,9 @@ pub enum EngineError {
     Command(#[from] CommandError),
     #[error(transparent)]
     Export(#[from] ExportError),
+    #[cfg(feature = "files")]
+    #[error(transparent)]
+    Files(#[from] brick_storage::files::FileStoreError),
     #[error("the store is unavailable after an earlier failure")]
     StoreUnavailable,
 }
@@ -40,6 +43,26 @@ impl EngineError {
             Self::Export(ExportError::NonFinite { .. }) => "export.non_finite",
             Self::Export(ExportError::Malformed(_)) => "export.malformed",
             Self::StoreUnavailable => "engine.store_unavailable",
+            #[cfg(feature = "files")]
+            Self::Files(error) => files_code(error),
         }
+    }
+}
+
+#[cfg(feature = "files")]
+fn files_code(error: &brick_storage::files::FileStoreError) -> &'static str {
+    use brick_storage::files::FileStoreError;
+    match error {
+        FileStoreError::InvalidName => "files.invalid_name",
+        FileStoreError::InvalidKey => "files.invalid_key",
+        FileStoreError::NotFound => "files.not_found",
+        FileStoreError::AlreadyExists => "files.already_exists",
+        FileStoreError::Corrupt => "files.corrupt",
+        FileStoreError::TooNew { .. } => "files.too_new",
+        FileStoreError::TooLarge { .. } => "files.too_large",
+        FileStoreError::Cancelled => "files.cancelled",
+        FileStoreError::Randomness => "files.randomness",
+        FileStoreError::Io(_) => "files.io",
+        _ => "files.other",
     }
 }

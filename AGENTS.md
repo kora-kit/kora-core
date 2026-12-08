@@ -124,13 +124,14 @@ MUST, MUST NOT, SHOULD and MAY are used as in RFC 2119. When you depart from a S
 | Crate | Role | Notes |
 | --- | --- | --- |
 | `crates/brick-command` | Typed Command Bus: `Command`, `Handler`, `CommandBus`, `Observer`, `CommandError`; long-running work: `JobRegistry`, `JobContext`, `CancelToken`, `Progress`, `ProgressSink` | Pure logic, no dependencies beyond `thiserror`, builds for `wasm32-unknown-unknown` |
-| `crates/brick-storage` | SQLCipher store, `StorageKey`, `SchemaSet` and locked migrations | `migrations/core/*.sql` and `migrations/core/schema.lock` are human-locked |
+| `crates/brick-storage` | SQLCipher store, `StorageKey`, `SchemaSet` and locked migrations; behind the `files` feature, `files::FileStore`: encrypted files with one random key per file | `migrations/core/*.sql` and `migrations/core/schema.lock` are human-locked |
 | `crates/brick-engine` | `Engine` and `EngineBuilder` (storage + bus), core commands, `ExportEnvelope` with `EXPORT_SCHEMA_VERSION`, `EngineError::code()` | `Engine` crosses the bridge as an opaque handle |
 
 Conventions:
 
 - Add a command with the `brick-rust-command` skill. Core commands are named `core.<noun>.<verb>` and registered in `crates/brick-engine/src/core_commands.rs`. App commands belong in the app's domain crate and are registered through `EngineBuilder::commands`.
 - A long command carries a `JobContext` field and calls `job.advance::<C>(done, total)` between steps; it returns `CommandError::Cancelled` once cancelled. The bridge function starts the job with `Engine::begin_job(sink)`, wraps its `StreamSink` as the `ProgressSink`, and Dart cancels with `core.job.cancel`. Progress is reported at most once per thousandth.
+- An app that stores files enables `brick-engine/files`, opens one `FileStore` in app-private storage and captures it in its handlers. Each write returns a `FileSeal` (key, size, ciphertext SHA-256) that the app keeps in its own SQLCipher row; the key never touches disk elsewhere. Stored files are never replaced: a changed file is a new name.
 - Apps add their own schema with `EngineBuilder::schema(SchemaSet { .. })`, each namespace with its own `schema.lock`.
 - A new error case gets a stable code in `EngineError::code()`. Codes are never renamed or reused.
 - There is no bridge root here. `flutter_rust_bridge` is pinned in `[workspace.dependencies]`; apps generate bindings from their own domain crate.

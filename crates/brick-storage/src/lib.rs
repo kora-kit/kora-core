@@ -1,4 +1,6 @@
 mod error;
+#[cfg(feature = "files")]
+pub mod files;
 mod key;
 mod schema;
 mod store;

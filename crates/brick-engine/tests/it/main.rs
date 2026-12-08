@@ -158,3 +158,17 @@ fn a_running_job_is_cancelled_through_the_core_command_and_unknown_jobs_are_repo
     drop(job);
     assert!(!engine.dispatch(brick_engine::CancelJob { job: 1 }).unwrap());
 }
+
+#[test]
+fn a_damaged_stored_file_crosses_the_bridge_as_a_stable_code() {
+    let dir = tempfile::tempdir().unwrap();
+    let files = brick_engine::files::FileStore::open(dir.path()).unwrap();
+    let seal = files.write_bytes("page", b"contents").unwrap();
+    let other = files.write_bytes("other", b"contents").unwrap();
+    let error = files
+        .read_to_vec("page", &other.key)
+        .map_err(EngineError::from)
+        .unwrap_err();
+    assert_eq!(error.code(), "files.corrupt");
+    assert!(files.read_to_vec("page", &seal.key).is_ok());
+}

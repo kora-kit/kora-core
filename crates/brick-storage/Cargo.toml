@@ -8,7 +8,13 @@ repository.workspace = true
 rust-version.workspace = true
 publish.workspace = true
 
+[features]
+files = ["dep:brick-command", "dep:chacha20poly1305", "dep:getrandom"]
+
 [dependencies]
+brick-command = { workspace = true, optional = true }
+chacha20poly1305 = { workspace = true, optional = true }
+getrandom = { workspace = true, optional = true }
 rusqlite.workspace = true
 sha2.workspace = true
 hex.workspace = true
@@ -16,6 +22,8 @@ thiserror.workspace = true
 zeroize.workspace = true
 
 [dev-dependencies]
+brick-storage = { path = ".", features = ["files"] }
+brick-command.workspace = true
 tempfile.workspace = true
 
 [lints]

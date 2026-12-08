@@ -2,6 +2,8 @@
 
 use std::path::Path;
 
+mod files;
+
 use brick_storage::{CORE_SCHEMA, Migration, SchemaSet, StorageError, StorageKey, Store, migration_hash};
 
 fn key(byte: u8) -> StorageKey {
