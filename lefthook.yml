@@ -1,0 +1,13 @@
+pre-commit:
+  parallel: true
+  commands:
+    fmt:
+      run: cargo fmt --all --check
+    clippy:
+      run: cargo clippy --workspace --all-targets --locked -- -D warnings
+pre-push:
+  commands:
+    test:
+      run: cargo test --workspace --locked
+    deny:
+      run: cargo deny check
