@@ -1,4 +1,4 @@
-use brick_command::{Command, CommandBus, CommandError};
+use brick_command::{Command, CommandBus, CommandError, JobId, JobRegistry};
 
 use crate::SharedStore;
 
@@ -34,6 +34,15 @@ impl Command for GetEngineInfo {
     type Output = EngineInfo;
 }
 
+pub struct CancelJob {
+    pub job: u64,
+}
+
+impl Command for CancelJob {
+    const NAME: &'static str = "core.job.cancel";
+    type Output = bool;
+}
+
 const MAX_SETTING_KEY: usize = 256;
 const MAX_SETTING_VALUE: usize = 1 << 20;
 
@@ -44,7 +53,7 @@ fn check_key<C: Command>(key: &str) -> Result<(), CommandError> {
     Ok(())
 }
 
-pub(crate) fn register_core(bus: &mut CommandBus, store: &SharedStore) -> Result<(), CommandError> {
+pub(crate) fn register_core(bus: &mut CommandBus, store: &SharedStore, jobs: &JobRegistry) -> Result<(), CommandError> {
     let s = store.clone();
     bus.register(move |command: GetSetting| {
         check_key::<GetSetting>(&command.key)?;
@@ -66,5 +75,7 @@ pub(crate) fn register_core(bus: &mut CommandBus, store: &SharedStore) -> Result
             schema_version,
         })
     })?;
+    let jobs = jobs.clone();
+    bus.register(move |command: CancelJob| Ok(jobs.cancel(JobId::from_value(command.job))))?;
     Ok(())
 }

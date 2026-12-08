@@ -11,6 +11,8 @@ pub enum CommandError {
     InvalidInput { command: &'static str, reason: String },
     #[error("`{command}` is not supported: {reason}")]
     Unsupported { command: &'static str, reason: String },
+    #[error("`{0}` was cancelled")]
+    Cancelled(&'static str),
     #[error("`{command}` failed: {reason}")]
     Failed { command: &'static str, reason: String },
 }

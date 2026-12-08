@@ -136,3 +136,25 @@ fn numbers_that_json_cannot_hold_are_refused_instead_of_becoming_null() {
     assert!(brick_engine::finite_number("width", f64::NAN).is_err());
     assert!(brick_engine::finite_number("width", f64::INFINITY).is_err());
 }
+
+#[test]
+fn a_running_job_is_cancelled_through_the_core_command_and_unknown_jobs_are_reported() {
+    let engine = Engine::builder().open_in_memory(&key()).unwrap();
+    let job = engine.begin_job(Arc::new(|_: brick_engine::Progress| {}));
+    let context = job.context();
+    assert!(
+        engine
+            .dispatch(brick_engine::CancelJob { job: job.id().value() })
+            .unwrap()
+    );
+    assert_eq!(
+        context
+            .check::<GetEngineInfo>()
+            .map_err(EngineError::from)
+            .unwrap_err()
+            .code(),
+        "command.cancelled"
+    );
+    drop(job);
+    assert!(!engine.dispatch(brick_engine::CancelJob { job: 1 }).unwrap());
+}

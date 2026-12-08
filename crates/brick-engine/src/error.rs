@@ -34,6 +34,7 @@ impl EngineError {
             Self::Command(CommandError::InvalidInput { .. }) => "command.invalid_input",
             Self::Command(CommandError::Unsupported { .. }) => "command.unsupported",
             Self::Command(CommandError::Failed { .. }) => "command.failed",
+            Self::Command(CommandError::Cancelled(_)) => "command.cancelled",
             Self::Command(_) => "command.other",
             Self::Export(ExportError::TooNew { .. }) => "export.too_new",
             Self::Export(ExportError::NonFinite { .. }) => "export.non_finite",

@@ -1,7 +1,7 @@
 use std::path::Path;
 use std::sync::{Arc, Mutex};
 
-use brick_command::{Command, CommandBus, CommandError, Observer};
+use brick_command::{Command, CommandBus, CommandError, JobGuard, JobRegistry, Observer, ProgressSink};
 use brick_storage::{CORE_SCHEMA, SchemaSet, StorageKey, Store};
 
 use crate::EngineError;
@@ -76,15 +76,16 @@ impl EngineBuilder {
 
     fn finish(self, store: Store) -> Result<Engine, EngineError> {
         let store = SharedStore(Arc::new(Mutex::new(store)));
+        let jobs = JobRegistry::new();
         let mut bus = CommandBus::new();
-        register_core(&mut bus, &store)?;
+        register_core(&mut bus, &store, &jobs)?;
         for registrar in self.registrars {
             registrar(&mut bus, &store)?;
         }
         for observer in self.observers {
             bus.observe(observer);
         }
-        Ok(Engine { bus, store })
+        Ok(Engine { bus, store, jobs })
     }
 }
 
@@ -92,6 +93,7 @@ impl EngineBuilder {
 pub struct Engine {
     bus: CommandBus,
     store: SharedStore,
+    jobs: JobRegistry,
 }
 
 impl Engine {
@@ -105,6 +107,14 @@ impl Engine {
 
     pub fn command_names(&self) -> Vec<&'static str> {
         self.bus.names().collect()
+    }
+
+    pub fn begin_job(&self, sink: Arc<dyn ProgressSink>) -> JobGuard {
+        self.jobs.begin(sink)
+    }
+
+    pub fn jobs(&self) -> &JobRegistry {
+        &self.jobs
     }
 
     pub fn store(&self) -> &SharedStore {
