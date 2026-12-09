@@ -60,7 +60,7 @@ impl FileStore {
         let result = self
             .write_partial(&partial, &key, &mut source, total, job)
             .and_then(|sealed| {
-                fs::hard_link(&partial, &target)?;
+                publish(&partial, &target)?;
                 Ok(sealed)
             });
         let _ = fs::remove_file(&partial);
@@ -181,6 +181,20 @@ impl FileStore {
         Ok(self
             .root
             .join(format!("{name}.{}.{PARTIAL_EXTENSION}", hex::encode(nonce))))
+    }
+}
+
+fn publish(partial: &Path, target: &Path) -> Result<(), FileStoreError> {
+    match fs::hard_link(partial, target) {
+        Ok(()) => Ok(()),
+        Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => Err(FileStoreError::AlreadyExists),
+        Err(error) if error.kind() == std::io::ErrorKind::PermissionDenied => {
+            if target.try_exists()? {
+                return Err(FileStoreError::AlreadyExists);
+            }
+            Ok(fs::rename(partial, target)?)
+        }
+        Err(error) => Err(error.into()),
     }
 }
 
