@@ -1,3 +1,17 @@
 /target
 .DS_Store
 plan/
+
+*.jks
+*.keystore
+key.properties
+.env
+.env.*
+*.p12
+*.p8
+*.pem
+*.mobileprovision
+*.cer
+local.properties
+google-services.json
+GoogleService-Info.plist
