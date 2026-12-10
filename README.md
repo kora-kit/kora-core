@@ -4,9 +4,9 @@ The shared headless Rust engine behind every Kora app. It holds capability, neve
 
 | Crate | What it does |
 | --- | --- |
-| `kora-command` | The typed command bus: one plain type per command, one handler each, every dispatch observable |
-| `kora-storage` | One SQLCipher-encrypted SQLite database per app, with human-locked, hash-checked migrations |
-| `kora-engine` | Starts the bus and storage together for an app, plus shared jobs and an encrypted file store |
+| `kora-command` | The typed command bus: one plain type per command, one handler each, every dispatch observable, plus cancellable jobs |
+| `kora-storage` | One SQLCipher-encrypted SQLite database per app, with human-locked, hash-checked migrations, and an encrypted file store |
+| `kora-engine` | Builds an app's engine from the bus and storage, with the shared settings and engine commands |
 
 Apps add their own commands in their own repositories and reach the engine through `flutter_rust_bridge`. The rules every change follows are in [`AGENTS.md`](AGENTS.md).
 
