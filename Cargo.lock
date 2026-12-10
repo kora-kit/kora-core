@@ -116,43 +116,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "brick-command"
-version = "0.1.0"
-dependencies = [
- "thiserror",
-]
-
-[[package]]
-name = "brick-engine"
-version = "0.1.0"
-dependencies = [
- "brick-command",
- "brick-engine",
- "brick-storage",
- "flutter_rust_bridge",
- "serde",
- "serde_json",
- "tempfile",
- "thiserror",
-]
-
-[[package]]
-name = "brick-storage"
-version = "0.1.0"
-dependencies = [
- "brick-command",
- "brick-storage",
- "chacha20poly1305",
- "getrandom",
- "hex",
- "rusqlite",
- "sha2",
- "tempfile",
- "thiserror",
- "zeroize",
-]
-
-[[package]]
 name = "build-target"
 version = "0.4.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -617,6 +580,43 @@ dependencies = [
  "cfg-if",
  "futures-util",
  "wasm-bindgen",
+]
+
+[[package]]
+name = "kora-command"
+version = "0.1.0"
+dependencies = [
+ "thiserror",
+]
+
+[[package]]
+name = "kora-engine"
+version = "0.1.0"
+dependencies = [
+ "flutter_rust_bridge",
+ "kora-command",
+ "kora-engine",
+ "kora-storage",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "thiserror",
+]
+
+[[package]]
+name = "kora-storage"
+version = "0.1.0"
+dependencies = [
+ "chacha20poly1305",
+ "getrandom",
+ "hex",
+ "kora-command",
+ "kora-storage",
+ "rusqlite",
+ "sha2",
+ "tempfile",
+ "thiserror",
+ "zeroize",
 ]
 
 [[package]]

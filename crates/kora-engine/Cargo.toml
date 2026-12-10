@@ -1,0 +1,28 @@
+[package]
+name = "kora-engine"
+description = "Headless Kora engine: storage and the Command Bus behind one bridge-facing handle"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[features]
+files = ["kora-storage/files"]
+
+[dependencies]
+kora-command.workspace = true
+kora-storage.workspace = true
+flutter_rust_bridge.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+kora-engine = { path = ".", features = ["files"] }
+tempfile.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true

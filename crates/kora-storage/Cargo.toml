@@ -1,0 +1,30 @@
+[package]
+name = "kora-storage"
+description = "Encrypted SQLite storage with human-locked schemas for the Kora engine"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[features]
+files = ["dep:kora-command", "dep:chacha20poly1305", "dep:getrandom"]
+
+[dependencies]
+kora-command = { workspace = true, optional = true }
+chacha20poly1305 = { workspace = true, optional = true }
+getrandom = { workspace = true, optional = true }
+rusqlite.workspace = true
+sha2.workspace = true
+hex.workspace = true
+thiserror.workspace = true
+zeroize.workspace = true
+
+[dev-dependencies]
+kora-storage = { path = ".", features = ["files"] }
+kora-command.workspace = true
+tempfile.workspace = true
+
+[lints]
+workspace = true
